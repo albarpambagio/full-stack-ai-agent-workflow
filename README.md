@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**Repository:** https://github.com/albarpambagio/full-stack-ai-agent-workflow
+
 A playbook for building full-stack apps with an AI coding agent: **context first**, **clear boundaries**, **verify before ship**, **docs stay true**. Bundled [reference docs](reference/jadi-mahir/README.md) show a concrete **JadiMahir** example (replace paths with your own project root when you adapt this workflow).
 
 **Reference implementation (example):** point agents at the **live** `docs/` + `AGENTS.md` in your app repo (e.g. a project nicknamed JadiMahir in this bundle). Paths in §3 use `…\JadiMahir\…` as a shorthand — substitute your checkout.
