@@ -41,16 +41,20 @@ Spec (wireframe / Figma / ticket) → Build → Verify → Feedback → Repeat
 This matches the screen-build loop documented in each project’s `docs/WORKFLOW.md` — see [bundled WORKFLOW.md](reference/jadi-mahir/WORKFLOW.md) or the live repo.
 
 ```mermaid
+---
+config
+theme: tokyo-night
+---
 graph LR
     S[Spec] --> B[Build]
     B --> V[Verify]
     V --> F[Feedback]
     F --> S
     
-    style S fill:#e3f2fd,stroke:#1976d2
-    style B fill:#e8f5e8,stroke:#388e3c
-    style V fill:#fff3e0,stroke:#f57c00
-    style F fill:#f3e5f5,stroke:#7b1fa2
+    style S fill:#7aa2f7,color:#fff,stroke:#bb9af7,stroke-width:2px,rx:8,ry:8
+    style B fill:#9ece6a,color:#fff,stroke:#7dcfff,stroke-width:2px,rx:8,ry:8
+    style V fill:#ff9e64,color:#fff,stroke:#f7768e,stroke-width:2px,rx:8,ry:8
+    style F fill:#bb9af7,color:#fff,stroke:#7dcfff,stroke-width:2px,rx:8,ry:8
 ```
 
 ---
@@ -74,21 +78,25 @@ Before suggesting code changes, the agent should read the project’s **context 
 **Rule:** Never let `CONTEXT.md` go stale after a meaningful session — it is the primary file every AI session should read first.
 
 ```mermaid
+---
+config
+theme: tokyo-night
+---
 graph LR
-    A[CONTEXT.md] --> B[TECH_STACK.md]
-    B --> C[ARCHITECTURE.md]
-    C --> D[TODO.md]
-    D --> E[WORKFLOW.md]
+    A[docs/CONTEXT.md] --> B[docs/TECH_STACK.md]
+    B --> C[docs/ARCHITECTURE.md]
+    C --> D[docs/TODO.md]
+    D --> E[docs/WORKFLOW.md]
     E --> F[VISUAL-SPEC.md]
     F --> G[AGENTS.md]
     
-    style A fill:#e1f5fe,stroke:#333
-    style B fill:#f3e5f5,stroke:#333
-    style C fill:#fff3e0,stroke:#333
-    style D fill:#e8f5e8,stroke:#333
-    style E fill:#f1f8e9,stroke:#333
-    style F fill:#e0f2f1,stroke:#333
-    style G fill:#f5f5f5,stroke:#333
+    style A fill:#7aa2f7,color:#fff,stroke:#bb9af7,stroke-width:2px,rx:8,ry:8
+    style B fill:#7dcfff,color:#fff,stroke:#7aa2f7,stroke-width:2px,rx:8,ry:8
+    style C fill:#bb9af7,color:#fff,stroke:#f7768e,stroke-width:2px,rx:8,ry:8
+    style D fill:#9ece6a,color:#fff,stroke:#7dcfff,stroke-width:2px,rx:8,ry:8
+    style E fill:#ff9e64,color:#fff,stroke:#e0af68,stroke-width:2px,rx:8,ry:8
+    style F fill:#f7768e,color:#fff,stroke:#ff9e64,stroke-width:2px,rx:8,ry:8
+    style G fill:#e0af68,color:#fff,stroke:#9ece6a,stroke-width:2px,rx:8,ry:8
 ```
 
 ---
@@ -106,17 +114,21 @@ Keep **domain and persistence** stable; iterate **UI and wiring** frequently.
 | UI primitives + patterns | `src/components/ui/`         | Medium — extend with shadcn + project patterns |
 
 ```mermaid
+---
+config
+theme: tokyo-night
+---
 graph TB
     UI[UI Components<br/>shadcn/ui] --> Pages[Pages / Routes<br/>src/pages/]
     Pages --> Hooks[Data Hooks<br/>src/lib/hooks/]
     Hooks --> Storage[Storage / Adapters<br/>src/lib/storage/]
     Hooks --> Engines[Business Logic<br/>src/lib/engines/]
     
-    style UI fill:#e8f5e8,stroke:#333
-    style Pages fill:#fff3e0,stroke:#333
-    style Hooks fill:#e1f5fe,stroke:#333
-    style Storage fill:#f3e5f5,stroke:#333
-    style Engines fill:#f3e5f5,stroke:#333
+    style UI fill:#9ece6a,color:#fff,stroke:#7dcfff,stroke-width:2px,rx:8,ry:8
+    style Pages fill:#ff9e64,color:#fff,stroke:#f7768e,stroke-width:2px,rx:8,ry:8
+    style Hooks fill:#7aa2f7,color:#fff,stroke:#bb9af7,stroke-width:2px,rx:8,ry:8
+    style Storage fill:#bb9af7,color:#fff,stroke:#7aa2f7,stroke-width:2px,rx:8,ry:8
+    style Engines fill:#bb9af7,color:#fff,stroke:#7aa2f7,stroke-width:2px,rx:8,ry:8
 ```
 
 **Page-level data rule (from JadiMahir workflow):** call data hooks **once at the page** and pass props down — avoids duplicate fetches and keeps child components presentational.
@@ -242,6 +254,10 @@ After changes that affect structure, shipped work, or active constraints, update
 | Strategy / roadmap shift            | `docs/strategy/…` as used by the project                        |
 
 ```mermaid
+---
+config
+theme: tokyo-night
+---
 graph TD
     A[Change detected] --> B{What changed?}
     
@@ -259,14 +275,14 @@ graph TD
     G --> M[docs/TECH_STACK.md or AGENTS.md]
     H --> N[docs/strategy/...]
     
-    style A fill:#ffecb3,stroke:#333
-    style B fill:#d1c4e9,stroke:#333
-    style I fill:#e1f5fe,stroke:#333
-    style J fill:#e8f5e8,stroke:#333
-    style K fill:#fff3e0,stroke:#333
-    style L fill:#f3e5f5,stroke:#333
-    style M fill:#f1f8e9,stroke:#333
-    style N fill:#e0f2f1,stroke:#333
+    style A fill:#ff9e64,color:#fff,stroke:#f7768e,stroke-width:2px,rx:8,ry:8
+    style B fill:#bb9af7,color:#fff,stroke:#7aa2f7,stroke-width:2px,rx:8,ry:8
+    style I fill:#7aa2f7,color:#fff,stroke:#bb9af7,stroke-width:2px,rx:8,ry:8
+    style J fill:#9ece6a,color:#fff,stroke:#7dcfff,stroke-width:2px,rx:8,ry:8
+    style K fill:#ff9e64,color:#fff,stroke:#e0af68,stroke-width:2px,rx:8,ry:8
+    style L fill:#e0af68,color:#fff,stroke:#f7768e,stroke-width:2px,rx:8,ry:8
+    style M fill:#7dcfff,color:#fff,stroke:#9ece6a,stroke-width:2px,rx:8,ry:8
+    style N fill:#f7768e,color:#fff,stroke:#ff9e64,stroke-width:2px,rx:8,ry:8
 ```
 
 (Full table: [bundled AGENTS.md](reference/jadi-mahir/AGENTS.md).)
