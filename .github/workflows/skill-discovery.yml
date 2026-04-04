@@ -1,0 +1,143 @@
+name: Skill Discovery Automation
+
+on:
+  issues:
+    types: [opened]
+    # Trigger when someone asks about capabilities or skills
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly on Sunday at 2 AM UTC
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  discover-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Skills CLI
+        run: npm install -g @skills/cli
+
+      - name: Install jq and GitHub CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq gh
+
+      - name: Extract repository context
+        id: context
+        run: |
+          # Analyze package.json for tech stack keywords
+          KEYWORDS=""
+          if [ -f package.json ]; then
+            # Extract dependencies and devDependencies as keywords
+            DEPS=$(jq -r '.dependencies | keys[]?' package.json 2>/dev/null | tr '\n' ' ')
+            DEV_DEPS=$(jq -r '.devDependencies | keys[]?' package.json 2>/dev/null | tr '\n' ' ')
+            KEYWORDS="$DEPS $DEV_DEPS"
+          fi
+
+          # Extract from README if it contains specific tech mentions
+          if [ -f README.md ]; then
+            README_KEYWORDS=$(grep -o -E '(React|Next\.js|TypeScript|Vue|Svelte|Tailwind|shadcn|testing|deployment|docker|kubernetes|ci-cd)' README.md | tr '\n' ' ' | sort -u)
+            KEYWORDS="$KEYWORDS $README_KEYWORDS"
+          fi
+
+          # Deduplicate and limit to top keywords
+          KEYWORDS=$(echo $KEYWORDS | tr ' ' '\n' | sort -u | grep -v '^$' | head -10 | tr '\n' ' ')
+          echo "discovered_keywords=$KEYWORDS" >> $GITHUB_OUTPUT
+
+          echo "🔍 Discovered keywords: $KEYWORDS"
+
+      - name: Search for relevant skills
+        id: search
+        run: |
+          KEYWORDS="${{ steps.context.outputs.discovered_keywords }}"
+          REPORT_FILE="skill-discovery-report.md"
+
+          # Start building the report
+          echo "# 🎯 Skill Discovery Report" > $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "**Repository:** \${{ github.repository }}" >> $REPORT_FILE
+          echo "**Triggered by:** \${{ github.event_name }}" >> $REPORT_FILE
+          echo "**Date:** $(date -u '+%Y-%m-%d %H:%M UTC')" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+
+          if [ -z "$KEYWORDS" ]; then
+            echo "⚠️ No specific tech keywords detected. Showing popular skills:" >> $REPORT_FILE
+            KEYWORDS="testing typescript react nextjs"
+          else
+            echo "**Keywords discovered:** $KEYWORDS" >> $REPORT_FILE
+            echo "" >> $REPORT_FILE
+          fi
+
+          echo "## 📦 Recommended Skills" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "Based on your repository's tech stack, here are skills that could enhance your workflow:" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "| Skill | Description | Installs | Install |" >> $REPORT_FILE
+          echo "|-------|-------------|----------|---------|" >> $REPORT_FILE
+
+          # Search for each keyword and collect results
+          for keyword in $KEYWORDS; do
+            echo "Searching for skills related to '$keyword'..." >> $GITHUB_STEP_SUMMARY
+            RESULTS=$(npx skills find "$keyword" --json 2>/dev/null | jq -r --arg kw "$keyword" '.[] | select(.installs | test("^[0-9]+[Kk]?$") | (.["installs"] | sub("K"; "000") | tonumber) >= 100) | "\(.name)|\(.description | gsub("\\n"; " "))|\(.installs)|npx skills add \(.source) --skill \(.name)"' 2>/dev/null || echo "")
+
+            if [ -n "$RESULTS" ]; then
+              while IFS='|' read -r name desc installs cmd; do
+                # Escape pipes in description
+                desc=$(echo "$desc" | sed 's/|/\\|/g')
+                echo "| $name | $desc | $installs | \`$cmd\` |" >> $REPORT_FILE
+              done <<< "$RESULTS"
+            fi
+          done >> $REPORT_FILE
+
+          echo "" >> $REPORT_FILE
+          echo "---" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "💡 **Next steps:**" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "1. Review the skills above" >> $REPORT_FILE
+          echo "2. Install with: \`npx skills add <source> --skill <skill-name>\`" >> $REPORT_FILE
+          echo "3. Learn more at https://skills.sh/" >> $REPORT_FILE
+          echo "" >> $REPORT_FILE
+          echo "To manually trigger this workflow again, use the 'Run workflow' button in the Actions tab." >> $REPORT_FILE
+
+          echo "report_file=$REPORT_FILE" >> $GITHUB_OUTPUT
+          echo "📋 Report generated at $REPORT_FILE"
+          cat $REPORT_FILE >> $GITHUB_STEP_SUMMARY
+
+      - name: Comment on issue or create draft issue
+        if: ${{ github.event_name == 'issues' || github.event_name == 'schedule' }}
+        run: |
+          REPORT_FILE="${{ steps.search.outputs.report_file }}"
+
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            # Comment on the opened issue
+            gh issue comment "${{ github.event.issue.number }}" --body-file "$REPORT_FILE"
+            echo "💬 Commented on issue #${{ github.event.issue.number }}"
+          else
+            # Create a draft issue for weekly report
+            gh issue create \
+              --title "Weekly Skill Discovery Report" \
+              --body-file "$REPORT_FILE" \
+              --label "automated" \
+              --label "skills" \
+              --draft
+            echo "📝 Created draft issue with skill recommendations"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-discovery-report
+          path: ${{ steps.search.outputs.report_file }}
