@@ -42,7 +42,6 @@ This matches the screen-build loop documented in each project’s `docs/WORKFLOW
 
 ```mermaid
 ---
-config
 theme: tokyo-night
 ---
 graph LR
@@ -79,7 +78,6 @@ Before suggesting code changes, the agent should read the project’s **context 
 
 ```mermaid
 ---
-config
 theme: tokyo-night
 ---
 graph LR
@@ -115,7 +113,6 @@ Keep **domain and persistence** stable; iterate **UI and wiring** frequently.
 
 ```mermaid
 ---
-config
 theme: tokyo-night
 ---
 graph TB
@@ -255,7 +252,6 @@ After changes that affect structure, shipped work, or active constraints, update
 
 ```mermaid
 ---
-config
 theme: tokyo-night
 ---
 graph TD
