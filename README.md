@@ -40,6 +40,19 @@ Spec (wireframe / Figma / ticket) → Build → Verify → Feedback → Repeat
 
 This matches the screen-build loop documented in each project’s `docs/WORKFLOW.md` — see [bundled WORKFLOW.md](reference/jadi-mahir/WORKFLOW.md) or the live repo.
 
+```mermaid
+graph LR
+    S[Spec] --> B[Build]
+    B --> V[Verify]
+    V --> F[Feedback]
+    F --> S
+    
+    style S fill:#e3f2fd,stroke:#1976d2
+    style B fill:#e8f5e8,stroke:#388e3c
+    style V fill:#fff3e0,stroke:#f57c00
+    style F fill:#f3e5f5,stroke:#7b1fa2
+```
+
 ---
 
 ## 3. Context protocol (agent + human)
@@ -60,6 +73,24 @@ Before suggesting code changes, the agent should read the project’s **context 
 
 **Rule:** Never let `CONTEXT.md` go stale after a meaningful session — it is the primary file every AI session should read first.
 
+```mermaid
+graph LR
+    A[CONTEXT.md] --> B[TECH_STACK.md]
+    B --> C[ARCHITECTURE.md]
+    C --> D[TODO.md]
+    D --> E[WORKFLOW.md]
+    E --> F[VISUAL-SPEC.md]
+    F --> G[AGENTS.md]
+    
+    style A fill:#e1f5fe,stroke:#333
+    style B fill:#f3e5f5,stroke:#333
+    style C fill:#fff3e0,stroke:#333
+    style D fill:#e8f5e8,stroke:#333
+    style E fill:#f1f8e9,stroke:#333
+    style F fill:#e0f2f1,stroke:#333
+    style G fill:#f5f5f5,stroke:#333
+```
+
 ---
 
 ## 4. Full-stack boundaries
@@ -73,6 +104,20 @@ Keep **domain and persistence** stable; iterate **UI and wiring** frequently.
 | Data hooks               | `src/lib/hooks/`             | Medium — expose data to pages                  |
 | Pages / routes           | `src/pages/`                 | High                                           |
 | UI primitives + patterns | `src/components/ui/`         | Medium — extend with shadcn + project patterns |
+
+```mermaid
+graph TB
+    UI[UI Components<br/>shadcn/ui] --> Pages[Pages / Routes<br/>src/pages/]
+    Pages --> Hooks[Data Hooks<br/>src/lib/hooks/]
+    Hooks --> Storage[Storage / Adapters<br/>src/lib/storage/]
+    Hooks --> Engines[Business Logic<br/>src/lib/engines/]
+    
+    style UI fill:#e8f5e8,stroke:#333
+    style Pages fill:#fff3e0,stroke:#333
+    style Hooks fill:#e1f5fe,stroke:#333
+    style Storage fill:#f3e5f5,stroke:#333
+    style Engines fill:#f3e5f5,stroke:#333
+```
 
 **Page-level data rule (from JadiMahir workflow):** call data hooks **once at the page** and pass props down — avoids duplicate fetches and keeps child components presentational.
 
@@ -195,6 +240,34 @@ After changes that affect structure, shipped work, or active constraints, update
 | Dependency added or removed         | `docs/TECH_STACK.md`, `docs/ARCHITECTURE.md`                    |
 | New constraint or convention        | `docs/TECH_STACK.md` or `AGENTS.md`                             |
 | Strategy / roadmap shift            | `docs/strategy/…` as used by the project                        |
+
+```mermaid
+graph TD
+    A[Change detected] --> B{What changed?}
+    
+    B --> C[File added/moved/renamed/deleted]
+    B --> D[Feature/screen completed]
+    B --> E[Current WIP changed]
+    B --> F[Dependency added/removed]
+    B --> G[New constraint/convention]
+    B --> H[Strategy/roadmap shift]
+    
+    C --> I[docs/ARCHITECTURE.md]
+    D --> J[docs/TODO.md + docs/CONTEXT.md]
+    E --> K[docs/CONTEXT.md]
+    F --> L[docs/TECH_STACK.md + docs/ARCHITECTURE.md]
+    G --> M[docs/TECH_STACK.md or AGENTS.md]
+    H --> N[docs/strategy/...]
+    
+    style A fill:#ffecb3,stroke:#333
+    style B fill:#d1c4e9,stroke:#333
+    style I fill:#e1f5fe,stroke:#333
+    style J fill:#e8f5e8,stroke:#333
+    style K fill:#fff3e0,stroke:#333
+    style L fill:#f3e5f5,stroke:#333
+    style M fill:#f1f8e9,stroke:#333
+    style N fill:#e0f2f1,stroke:#333
+```
 
 (Full table: [bundled AGENTS.md](reference/jadi-mahir/AGENTS.md).)
 
